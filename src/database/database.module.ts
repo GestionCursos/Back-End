@@ -15,6 +15,10 @@ import { RequisitoInscripcion } from 'src/requisito_inscripcion/entities/requisi
 import { Asistencia } from 'src/asistencia/entities/asistencia.entity';
 import { Nota } from 'src/asistencia/entities/nota.entity';
 import { RegistroAprobacion } from 'src/registro-aprobacion/entities/registro-aprobacion.entity';
+import { BetterAuthUser } from 'src/auth/entities/better-auth-user.entity';
+import { BetterAuthSession } from 'src/auth/entities/better-auth-session.entity';
+import { BetterAuthAccount } from 'src/auth/entities/better-auth-account.entity';
+import { BetterAuthVerification } from 'src/auth/entities/better-auth-verification.entity';
 
 @Module({
   imports: [
@@ -43,6 +47,10 @@ import { RegistroAprobacion } from 'src/registro-aprobacion/entities/registro-ap
         Asistencia,
         Nota,
         RegistroAprobacion,
+        BetterAuthUser,
+        BetterAuthSession,
+        BetterAuthAccount,
+        BetterAuthVerification,
       ],
       synchronize: true,
       autoLoadEntities: true,

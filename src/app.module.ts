@@ -22,9 +22,10 @@ import { SolicitudModule } from './solicitud/solicitud.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { RegistroAprobacionModule } from './registro-aprobacion/registro-aprobacion.module';
 import { EstadisticasItilModule } from './estadisticas-itil/estadisticas-itil.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [DatabaseModule, FirebaseModule, ContenidoHomeModule, AutoridadesModule, SeccionesModule, RequisitoModule, RequisitoEventoModule, RequisitoInscripcionModule, EventoModule, OrganizadorModule, NotaModule, CertificadoModule, UsuarioModule, InscripcionModule, AsistenciaModule,  FacultadModule, DetalleErrorModule, SolicitudModule,DashboardModule, RegistroAprobacionModule, EstadisticasItilModule],
+  imports: [DatabaseModule, FirebaseModule, ContenidoHomeModule, AutoridadesModule, SeccionesModule, RequisitoModule, RequisitoEventoModule, RequisitoInscripcionModule, EventoModule, OrganizadorModule, NotaModule, CertificadoModule, UsuarioModule, InscripcionModule, AsistenciaModule,  FacultadModule, DetalleErrorModule, SolicitudModule,DashboardModule, RegistroAprobacionModule, EstadisticasItilModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })
