@@ -3,7 +3,7 @@ import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('evento')
 @ApiTags('Eventos')
@@ -11,7 +11,7 @@ export class EventoController {
   constructor(private readonly eventoService: EventoService) { }
 
   @Post()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Crear un evento' })
   create(@Body() createEventoDto: CreateEventoDto) {
     return this.eventoService.create(createEventoDto);
@@ -38,14 +38,14 @@ export class EventoController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Actualizar un evento' })
   update(@Param('id', ParseIntPipe) id: number, @Body() updateEventoDto: UpdateEventoDto) {
     return this.eventoService.update(id, updateEventoDto);
   }
 
   @Delete(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Eliminar un evento' })
   remove(@Param('id') id: number) {
     return this.eventoService.remove(id);

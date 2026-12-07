@@ -11,7 +11,7 @@ import { SeccionesService } from './secciones.service';
 import { CreateSeccioneDto } from './dto/create-seccione.dto';
 import { UpdateSeccioneDto } from './dto/update-seccione.dto';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('secciones')
 @ApiTags('Secciones')
@@ -19,7 +19,7 @@ export class SeccionesController {
   constructor(private readonly seccionesService: SeccionesService) {}
 
   @Post()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Crear una seccion' })
   create(@Body() createSeccioneDto: CreateSeccioneDto) {
     return this.seccionesService.create(createSeccioneDto);
@@ -40,7 +40,7 @@ export class SeccionesController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Actualizar una seccion' })
   update(
     @Param('id') id: number,
@@ -50,7 +50,7 @@ export class SeccionesController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Eliminar una seccion' })
   remove(@Param('id') id: number) {
     return this.seccionesService.remove(id);

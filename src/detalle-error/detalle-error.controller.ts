@@ -3,7 +3,7 @@ import { DetalleErrorService } from './detalle-error.service';
 import { CreateDetalleErrorDto } from './dto/create-detalle-error.dto';
 import { UpdateDetalleErrorDto } from './dto/update-detalle-error.dto';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('detalle-error')
 @ApiTags('Detalle de Error')
@@ -18,14 +18,14 @@ export class DetalleErrorController {
   }
 
   @Get()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Listar registros de errores' })
   findAll() {
     return this.detalleErrorService.findAll();
   }
 
   @Get(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Obtener un registro de error por identificador' })
   findOne(@Param('id') id: number) {
     return this.detalleErrorService.findOne(id);

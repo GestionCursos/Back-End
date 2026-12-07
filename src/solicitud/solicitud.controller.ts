@@ -12,7 +12,7 @@ import { SolicitudService } from './solicitud.service';
 import { CreateSolicitudDto } from './dto/create-solicitud.dto';
 import { UpdateSolicitudDto } from './dto/update-solicitud.dto';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('solicitud')
 @ApiTags('Solicitudes')
@@ -26,11 +26,11 @@ export class SolicitudController {
     return this.solicitudService.create(createSolicitudDto);
   }
   @Post('logeado')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Crear una solicitud asociada al usuario autenticado' })
   async createSolicitudUserLogeado(@Body() createSolicitudDto: CreateSolicitudDto, @Request() req) {
     try {
-      return await this.solicitudService.create(createSolicitudDto, req.userUid);
+      return await this.solicitudService.create(createSolicitudDto, req.user.id);
     } catch (error) {
       console.error('Error al crear solicitud (logeado):', error);
       // Si el error tiene response (ValidationPipe), mostrar el mensaje
@@ -49,14 +49,14 @@ export class SolicitudController {
   }
 
   @Get('buscar/:id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Buscar una solicitud por identificador' })
   findOne(@Param('id') id: number) {
     return this.solicitudService.findOne(id);
   }
 
   @Patch('actualizar/:id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Actualizar el estado de una solicitud' })
   update(
     @Param('id') id: number,
@@ -88,7 +88,7 @@ export class SolicitudController {
   }
 
   @Patch('completar/:id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiBody({
     schema: {
       type: 'object',
@@ -114,7 +114,7 @@ export class SolicitudController {
   }
 
   @Patch('iniciar-implementacion/:id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Iniciar la implementacion de una solicitud' })
   iniciarImplementacion(@Param('id') id: number) {
     return this.solicitudService.iniciarImplementacion(id);

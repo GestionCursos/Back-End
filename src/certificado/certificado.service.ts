@@ -19,9 +19,9 @@ export class CertificadoService {
           u.telefono,
           e.nombre as Evento
         from
-          "Usuarios" u
+          "Personas" u
         inner join "Inscripciones" i on
-          i.id_usuario = u.uid_firebase
+          i.id_usuario = u.auth_user_id
         inner join "Eventos" e on
           e.id_evento = i.id_evento
         inner join certificados c on
@@ -38,7 +38,7 @@ export class CertificadoService {
       throw new Error('No se pudo obtener el certificado');
     }
   }
-  obtenerCertificadosPorIdUsuario(userUid: any) {
+  obtenerCertificadosPorIdUsuario(authUserId: string) {
     const certificados = this.dataSource.query(`
       select
         c.id_certificado, 
@@ -54,12 +54,12 @@ export class CertificadoService {
         c.id_inscripcion = i.id_inscripcion
       inner join "Eventos" e on
         e.id_evento = i.id_evento
-      inner join "Usuarios" u on
-        i.id_usuario = u.uid_firebase
+      inner join "Personas" u on
+        i.id_usuario = u.auth_user_id
       left join notas n on
         n.id_inscripcion = i.id_inscripcion
-      where u.uid_firebase = $1
-      `, [userUid]);
+      where u.auth_user_id = $1
+      `, [authUserId]);
     return certificados;
   }
 

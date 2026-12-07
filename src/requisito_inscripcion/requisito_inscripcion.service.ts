@@ -35,8 +35,8 @@ export class RequisitoInscripcionService {
       select u.nombres,i.estado_inscripcion,
       i.id_evento,i.id_inscripcion,
       e.nombre as "nombre del evento" 
-      from "Usuarios" u inner join "Inscripciones" i
-       on u.uid_firebase =i.id_usuario 
+      from "Personas" u inner join "Inscripciones" i
+       on u.auth_user_id =i.id_usuario
        inner join "Eventos" e on e.id_evento=i.id_evento 
        	where i.estado_inscripcion ='Pendiente';
 ;

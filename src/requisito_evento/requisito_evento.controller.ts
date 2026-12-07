@@ -2,11 +2,11 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { RequisitoEventoService } from './requisito_evento.service';
 import { CreateRequisitoEventoDto } from './dto/create-requisito_evento.dto';
 import { UpdateRequisitoEventoDto } from './dto/update-requisito_evento.dto';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('requisito-evento')
 @ApiTags('Requisitos de Eventos')
-@ApiBearerAuth('firebase')
+@ApiCookieAuth('session')
 export class RequisitoEventoController {
   constructor(private readonly requisitoEventoService: RequisitoEventoService) {}
 

@@ -214,8 +214,8 @@ export class EventoService {
           "Inscripciones" i
         inner join "Eventos" e on
           e.id_evento = i.id_evento
-        inner join "Usuarios" u on
-          u.uid_firebase = i.id_usuario
+        inner join "Personas" u on
+          u.auth_user_id = i.id_usuario
         left join notas n on
           n.id_inscripcion = i.id_inscripcion
         left join asistencias a on

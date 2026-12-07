@@ -1,10 +1,25 @@
 import { Facultad } from 'src/facultad/entities/facultad.entity';
-import { Column, DeleteDateColumn, Entity, ManyToOne, PrimaryColumn } from 'typeorm';
+import { BetterAuthUser } from 'src/auth/entities/better-auth-user.entity';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  PrimaryColumn,
+} from 'typeorm';
 
-@Entity('Usuarios')
+@Entity('Personas')
 export class Usuario {
-  @PrimaryColumn()
-  uid_firebase: string;
+  @PrimaryColumn('uuid', { name: 'auth_user_id' })
+  authUserId: string;
+
+  @OneToOne(() => BetterAuthUser, (user) => user.persona, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'auth_user_id', referencedColumnName: 'id' })
+  authUser: BetterAuthUser;
 
   @Column({ name: 'nombres' })
   nombres: string;

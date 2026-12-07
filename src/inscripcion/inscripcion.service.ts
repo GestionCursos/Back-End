@@ -10,8 +10,8 @@ import { RequisitoInscripcionService } from 'src/requisito_inscripcion/requisito
 
 @Injectable()
 export class InscripcionService {
-  async validarInscripcion(userUid: string, id_evento: number) {
-    const respuesta = await this.usuarioService.usuarioEstaInscritoEnEvento(userUid, id_evento);
+  async validarInscripcion(authUserId: string, id_evento: number) {
+    const respuesta = await this.usuarioService.usuarioEstaInscritoEnEvento(authUserId, id_evento);
     return respuesta;
   }
   constructor(
@@ -23,12 +23,12 @@ export class InscripcionService {
 
   ) { }
 
-  async create(createInscripcionDto: CreateInscripcionDto, uid_firebase: string) {
-    const user = await this.usuarioService.findOne(uid_firebase);
+  async create(createInscripcionDto: CreateInscripcionDto, authUserId: string) {
+    const user = await this.usuarioService.findOne(authUserId);
     const evento = await this.eventoService.findOne(createInscripcionDto.evento);
 
     // Verificación de inscripción existente
-    await this.usuarioService.usuarioEstaInscritoEnEvento(user.uid_firebase, evento.id_evento);
+    await this.usuarioService.usuarioEstaInscritoEnEvento(user.authUserId, evento.id_evento);
 
       // Verificación de carrera
       const carrerasEvento = evento.carreras.map(c => c.nombre);
@@ -132,7 +132,7 @@ export class InscripcionService {
         'nota.nota AS nota',
         'usuario.nombres AS nombres',
         'usuario.apellidos AS apellidos',
-        'usuario.uid_firebase AS uid_firebase'
+        'usuario.authUserId AS auth_user_id'
       ])
       .getRawMany();
 

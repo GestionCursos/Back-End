@@ -6,13 +6,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { FacultadService } from 'src/facultad/facultad.service';
 import { Facultad } from 'src/facultad/entities/facultad.entity';
+import { BetterAuthUser } from 'src/auth/entities/better-auth-user.entity';
 
 @Injectable()
 export class UsuarioService {
-  async getDashboardData(uid: string) {
+  async getDashboardData(authUserId: string) {
     // 1. Obtener usuario
     const usuario = await this.usuarioRepository.findOne({
-      where: { uid_firebase: uid },
+      where: { authUserId },
       relations: ['idCarrera'],
     });
 
@@ -21,7 +22,7 @@ export class UsuarioService {
     }
 
     console.log('Usuario encontrado:', {
-      uid: usuario.uid_firebase,
+      authUserId: usuario.authUserId,
       nombres: usuario.nombres,
       idCarrera: usuario.idCarrera,
       carreraNombre: usuario.idCarrera?.nombre
@@ -58,7 +59,7 @@ export class UsuarioService {
     full join asistencias a  on a.id_inscripcion = i.id_inscripcion
     WHERE i.id_usuario = $1
     `,
-      [uid],
+      [authUserId],
     );
 
     const certificados = await this.dataSource.query(`
@@ -68,16 +69,16 @@ export class UsuarioService {
         certificados c
       inner join "Inscripciones" i on
         c.id_inscripcion = i.id_inscripcion
-      inner join "Usuarios" u on
-        u.uid_firebase = i.id_usuario
+      inner join "Personas" u on
+      u.auth_user_id = i.id_usuario
       where
-        u.uid_firebase = $1;
+        u.auth_user_id = $1;
 
-      `, [uid]);
+      `, [authUserId]);
     // 4. Devolver el JSON final
     return {
       user: {
-        uid_firebase: usuario.uid_firebase,
+        authUserId: usuario.authUserId,
         nombres: usuario.nombres,
         apellidos: usuario.apellidos,
         correo: usuario.correo,
@@ -97,18 +98,28 @@ export class UsuarioService {
   constructor(
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
+    @InjectRepository(BetterAuthUser)
+    private readonly betterAuthUserRepository: Repository<BetterAuthUser>,
     private readonly carreraService: FacultadService,
     private readonly dataSource: DataSource
   ) { }
 
-  async create(createUsuarioDto: CreateUsuarioDto, Uid: string) {
+  async create(createUsuarioDto: CreateUsuarioDto, authUserId: string) {
+    const authUser = await this.betterAuthUserRepository.findOneBy({
+      id: authUserId,
+    });
+    if (!authUser) {
+      throw new NotFoundException('No se encontró la cuenta autenticada');
+    }
+
     let carrera: Facultad | null = null;
     if (createUsuarioDto.carrera) {
       carrera = await this.carreraService.findByNombre(createUsuarioDto.carrera);
     }
 
     const usuario = this.usuarioRepository.create(createUsuarioDto);
-    usuario.uid_firebase = Uid
+    usuario.authUserId = authUser.id;
+    usuario.correo = authUser.email;
     if (carrera) {
       usuario.idCarrera = carrera;
     }
@@ -125,7 +136,7 @@ export class UsuarioService {
   }
 
   async findOne(id: string) {
-    const buscarUno = await this.usuarioRepository.findOne({ where: { uid_firebase: id }, relations: ['idCarrera'] });
+    const buscarUno = await this.usuarioRepository.findOne({ where: { authUserId: id }, relations: ['idCarrera'] });
     if (!buscarUno) {
       throw new NotFoundException("No se encontro al Usuario");
     }
@@ -135,12 +146,16 @@ export class UsuarioService {
   async update(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     // Primero buscar el usuario existente
     const usuario = await this.usuarioRepository.findOne({ 
-      where: { uid_firebase: id }, 
+      where: { authUserId: id },
       relations: ['idCarrera'] 
     });
     
     if (!usuario) {
       throw new NotFoundException('Usuario no encontrado');
+    }
+    const authUser = await this.betterAuthUserRepository.findOneBy({ id });
+    if (!authUser) {
+      throw new NotFoundException('No se encontró la cuenta autenticada');
     }
 
     // Si se está actualizando la carrera, buscar la nueva carrera
@@ -155,24 +170,25 @@ export class UsuarioService {
     } else {
       Object.assign(usuario, updateUsuarioDto);
     }
+    usuario.correo = authUser.email;
 
     const savedUsuario = await this.usuarioRepository.save(usuario);
     return savedUsuario;
   }
 
   async remove(id: string) {
-    return await this.usuarioRepository.softDelete({ uid_firebase: id });
+    return await this.usuarioRepository.softDelete({ authUserId: id });
   }
 
   async findRol(id: string) {
-    const userUid = await this.usuarioRepository.findOneBy({ uid_firebase: id });
-    if (!userUid) {
+    const usuario = await this.usuarioRepository.findOneBy({ authUserId: id });
+    if (!usuario) {
       throw new NotFoundException("Usuario no encontrado");
     }
     return {
-      rol: userUid.rol,
-      urlUserImg: userUid.url_foto,
-      username: userUid.nombres + ' ' + userUid.apellidos,
+      rol: usuario.rol,
+      urlUserImg: usuario.url_foto,
+      username: usuario.nombres + ' ' + usuario.apellidos,
     };
   }
 
@@ -189,8 +205,8 @@ export class UsuarioService {
           )
         )
       ) AS resultado
-      FROM "Usuarios" u
-      INNER JOIN "Inscripciones" i ON u.uid_firebase = i.id_usuario
+      FROM "Personas" u
+      INNER JOIN "Inscripciones" i ON u.auth_user_id = i.id_usuario
       INNER JOIN "Eventos" e ON e.id_evento = i.id_evento
       LEFT JOIN notas n ON n.id_inscripcion = i.id_inscripcion
       WHERE e.id_evento = $1
@@ -217,12 +233,12 @@ export class UsuarioService {
   async getUsuariosAdmin() {
     const usersAdmin = await this.usuarioRepository.find({
       where: { rol: 'admin2' },
-      select: ['uid_firebase', 'nombres', 'apellidos', 'correo', 'telefono']
+      select: ['authUserId', 'nombres', 'apellidos', 'correo', 'telefono']
     })
 
     const usersDesarrolladores = await this.usuarioRepository.find({
       where: { rol: 'desarrollador' },
-      select: ['uid_firebase', 'nombres', 'apellidos', 'correo', 'telefono']
+      select: ['authUserId', 'nombres', 'apellidos', 'correo', 'telefono']
     })
     if (!usersAdmin || !usersDesarrolladores) {
       throw new NotFoundException('No se encontraron usuarios administradores');

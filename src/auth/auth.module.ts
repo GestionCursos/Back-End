@@ -9,7 +9,6 @@ import { AuthService } from './auth.service';
     NestBetterAuthModule.forRoot({
       auth,
       isGlobal: true,
-      disableGlobalAuthGuard: true,
     }),
   ],
   controllers: [AuthController],

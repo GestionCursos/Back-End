@@ -4,7 +4,7 @@ import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { PdfService } from 'src/pdf/pdf.service';
 import { FirebaseService } from 'src/firebase/firebase.service';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('certificado')
 @ApiTags('Certificados')
@@ -16,7 +16,7 @@ export class CertificadoController {
   ) { }
 
   @Post()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Generar y publicar certificados PDF' })
   async generarCertificados(@Body() createCertificadoDto: CreateCertificadoDto) {
     const certificados: { id_inscripcion: number; url: string }[] = [];
@@ -56,10 +56,10 @@ export class CertificadoController {
   }
 
   @Get()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Obtener los certificados del usuario autenticado' })
   obtenerCertificadosPorIdUser(@Request() req) {
-    return this.certificadoService.obtenerCertificadosPorIdUsuario(req.userUid);
+    return this.certificadoService.obtenerCertificadosPorIdUsuario(req.user.id);
   }
 
 }

@@ -343,9 +343,16 @@ export class EstadisticasItilService {
                 FROM
                     public."Solicitudes" s
                 LEFT JOIN
-                    public."Usuarios" u ON u.uid_firebase = s.id_user
-                LEFT JOIN
-                    public."Usuarios" a ON a.uid_firebase = 'iz0H7ScDl4Zoo6bZ3Q2NwUQqjzu2'
+                    public."Personas" u ON u.auth_user_id = s.id_user
+                LEFT JOIN LATERAL (
+                    SELECT p.nombres, p.apellidos
+                    FROM public.registro_aprobacion ra
+                    INNER JOIN public."Personas" p
+                        ON p.auth_user_id = ra.usuario_auth_user_id
+                    WHERE ra."solicitudIdSolicitud" = s.id_solicitud
+                    ORDER BY ra."fechaDecision" DESC
+                    LIMIT 1
+                ) a ON TRUE
                 ORDER BY
                     s.created_at DESC;
             `);

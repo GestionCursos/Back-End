@@ -2,11 +2,11 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { OrganizadorService } from './organizador.service';
 import { CreateOrganizadorDto } from './dto/create-organizador.dto';
 import { UpdateOrganizadorDto } from './dto/update-organizador.dto';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('organizador')
 @ApiTags('Organizadores')
-@ApiBearerAuth('firebase')
+@ApiCookieAuth('session')
 export class OrganizadorController {
   constructor(private readonly organizadorService: OrganizadorService) {}
 

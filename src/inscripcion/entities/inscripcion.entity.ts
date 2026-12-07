@@ -8,8 +8,8 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn
 export class Inscripcion {
     @PrimaryGeneratedColumn({ name: 'id_inscripcion' })
     idInscripcion: number;
-    @ManyToOne(() => Usuario, (usuario) => usuario.uid_firebase)
-    @JoinColumn({ name: "id_usuario" })
+    @ManyToOne(() => Usuario)
+    @JoinColumn({ name: "id_usuario", referencedColumnName: "authUserId" })
     usuario: Usuario
     @ManyToOne(() => Evento, (evento) => evento.id_evento)
     @JoinColumn({ name: "id_evento" })

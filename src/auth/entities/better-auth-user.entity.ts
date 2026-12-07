@@ -3,11 +3,13 @@ import {
   CreateDateColumn,
   Entity,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { BetterAuthSession } from './better-auth-session.entity';
 import { BetterAuthAccount } from './better-auth-account.entity';
+import { Usuario } from 'src/usuario/entities/usuario.entity';
 
 @Entity('user')
 export class BetterAuthUser {
@@ -37,4 +39,7 @@ export class BetterAuthUser {
 
   @OneToMany(() => BetterAuthAccount, (account) => account.user)
   accounts: BetterAuthAccount[];
+
+  @OneToOne(() => Usuario, (persona) => persona.authUser)
+  persona: Usuario;
 }

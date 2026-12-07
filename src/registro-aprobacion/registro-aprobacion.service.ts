@@ -29,7 +29,7 @@ export class RegistroAprobacionService {
       JOIN 
           public.registro_aprobacion ra ON ra."solicitudIdSolicitud" = s.id_solicitud
       LEFT JOIN 
-          public."Usuarios" u ON u.uid_firebase = ra."usuarioUidFirebase"
+          public."Personas" u ON u.auth_user_id = ra.usuario_auth_user_id
       WHERE 
           ra.estado IN ('Aprobado', 'Rechazado')
       ORDER BY 

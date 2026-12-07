@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import * as admin from 'firebase-admin';
 
 @Injectable()
@@ -33,17 +33,6 @@ export class FirebaseService {
             });
         }
     }
-
-    //funcion para validar el token de firebase
-    async verifyIdToken(idToken: string) {
-        try {
-            const decodedToken = await admin.auth().verifyIdToken(idToken);
-            return decodedToken;
-        } catch (error) {
-            throw new UnauthorizedException('Invalid token');
-        }
-    }
-
 
     async uploadFile(fileBuffer: Buffer, filename: string, mimeType: string): Promise<string> {
         const bucket = admin.storage().bucket();

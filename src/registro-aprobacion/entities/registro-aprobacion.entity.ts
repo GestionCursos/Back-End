@@ -1,7 +1,7 @@
 // src/registro-aprobacion/registro-aprobacion.entity.ts
 import { Solicitud } from 'src/solicitud/entities/solicitud.entity';
 import { Usuario } from 'src/usuario/entities/usuario.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, JoinColumn } from 'typeorm';
 
 @Entity()
 export class RegistroAprobacion {
@@ -11,7 +11,8 @@ export class RegistroAprobacion {
     @ManyToOne(() => Solicitud, solicitud => solicitud.idSolicitud, { eager: true })
     solicitud: Solicitud;
 
-    @ManyToOne(() => Usuario, usuario => usuario.uid_firebase, { eager: true })
+    @ManyToOne(() => Usuario, { eager: true })
+    @JoinColumn({ name: 'usuario_auth_user_id', referencedColumnName: 'authUserId' })
     usuario: Usuario;
 
     @Column({ type: 'varchar' })

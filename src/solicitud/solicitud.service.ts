@@ -15,10 +15,10 @@ export class SolicitudService {
     private readonly solicitudRepository: Repository<Solicitud>,
     private readonly usuarioService: UsuarioService,
   ) { }
-  async create(createSolicitudDto: CreateSolicitudDto, userUid?: string) {
+  async create(createSolicitudDto: CreateSolicitudDto, authUserId?: string) {
     let usuarioEncontrado: Usuario | undefined = undefined;
-    if (userUid !== null && userUid !== undefined) {
-      usuarioEncontrado = await this.usuarioService.findOne(userUid);
+    if (authUserId !== null && authUserId !== undefined) {
+      usuarioEncontrado = await this.usuarioService.findOne(authUserId);
     } else if (createSolicitudDto.idUser) {
       usuarioEncontrado = await this.usuarioService.findUserAnonimo();
     }
@@ -57,7 +57,7 @@ export class SolicitudService {
         'solicitud.colaboradorGithubFrontend',
         'solicitud.ramaBackend',
         'solicitud.ramaFrontend',
-        'usuario.uid_firebase',
+        'usuario.authUserId',
         'usuario.nombres',
         'usuario.apellidos',
         'usuario.correo',

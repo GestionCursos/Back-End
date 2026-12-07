@@ -1,10 +1,10 @@
 import { Controller, Get, Inject, Injectable } from "@nestjs/common";
 import { DashboardService } from "./dashboard.service";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 
 @Controller('dashboard')
 @ApiTags('Dashboard')
-@ApiBearerAuth('firebase')
+@ApiCookieAuth('session')
 export class DashboardController {
 
     constructor(

@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { EventoService } from './evento.service';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('reporte')
 @ApiTags('Reportes')
@@ -14,19 +14,19 @@ export class ReporteController {
     return this.eventoService.obtenerRecientes();
   }
   @Get(':id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Obtener el reporte de un curso' })
   obtenerReporteCurso(@Param('id',ParseIntPipe) id: number) {
     return this.eventoService.reporteCurso(id);
   }
   @Get('organizador/:id')
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Obtener el reporte de un organizador' })
   obtenerReportePorOrganizador(@Param('id',ParseIntPipe) id: number) {
     return this.eventoService.reporteOrganizador(id);
   }
   @Get()
-  @ApiBearerAuth('firebase')
+  @ApiCookieAuth('session')
   @ApiOperation({ summary: 'Obtener eventos disponibles para reportes' })
   obtenerEventosDisponibles(){
     return this.eventoService.findAllReportes();
