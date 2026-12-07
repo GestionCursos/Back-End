@@ -12,7 +12,7 @@ import { SolicitudService } from './solicitud.service';
 import { CreateSolicitudDto } from './dto/create-solicitud.dto';
 import { UpdateSolicitudDto } from './dto/update-solicitud.dto';
 import { Public } from 'src/guard/decorators/public.decorator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @Controller('solicitud')
 @ApiTags('Solicitudes')
@@ -68,6 +68,16 @@ export class SolicitudController {
 
   @Patch('asignar-colaborador/:id')
   @Public()
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['colaboradorGithub', 'repo'],
+      properties: {
+        colaboradorGithub: { type: 'string', example: 'usuario-github' },
+        repo: { type: 'string', enum: ['backend', 'frontend'], example: 'backend' },
+      },
+    },
+  })
   @ApiOperation({ summary: 'Asignar un colaborador de GitHub a una solicitud' })
   asignarColaborador(
     @Param('id') id: number,
@@ -79,6 +89,15 @@ export class SolicitudController {
 
   @Patch('completar/:id')
   @ApiBearerAuth('firebase')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['repo'],
+      properties: {
+        repo: { type: 'string', enum: ['backend', 'frontend'], example: 'backend' },
+      },
+    },
+  })
   @ApiOperation({ summary: 'Marcar una solicitud como completada' })
   marcarComoCompletado(
     @Param('id') id: number,
