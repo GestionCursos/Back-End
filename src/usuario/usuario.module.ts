@@ -6,11 +6,12 @@ import { Usuario } from './entities/usuario.entity';
 import { FacultadModule } from 'src/facultad/facultad.module';
 import { userAdminController } from './admin.controller';
 import { BetterAuthUser } from 'src/auth/entities/better-auth-user.entity';
+import { AuthModule } from 'src/auth/auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Usuario, BetterAuthUser]),FacultadModule],
-  controllers: [UsuarioController,userAdminController],
+  imports: [TypeOrmModule.forFeature([Usuario, BetterAuthUser]), FacultadModule, AuthModule],
+  controllers: [UsuarioController, userAdminController],
   providers: [UsuarioService],
-  exports:[UsuarioService]
+  exports: [UsuarioService],
 })
 export class UsuarioModule {}

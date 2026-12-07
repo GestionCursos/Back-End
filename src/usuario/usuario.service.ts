@@ -1,12 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { CreateAdminUsuarioDto } from './dto/create-admin-usuario.dto';
 import { Usuario } from './entities/usuario.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { FacultadService } from 'src/facultad/facultad.service';
 import { Facultad } from 'src/facultad/entities/facultad.entity';
 import { BetterAuthUser } from 'src/auth/entities/better-auth-user.entity';
+import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class UsuarioService {
@@ -85,7 +87,7 @@ export class UsuarioService {
         cedula: "151351351351",
         telefono: usuario.telefono,
         direccion: usuario.direccion,
-        rol: usuario.rol,
+        rol: usuario.rol?.trim() || '',
         carrera: usuario.idCarrera?.nombre ?? null,
         estado: usuario.estado,
         url_foto: usuario.url_foto ?? '/placeholder-user.jpg',
@@ -101,7 +103,8 @@ export class UsuarioService {
     @InjectRepository(BetterAuthUser)
     private readonly betterAuthUserRepository: Repository<BetterAuthUser>,
     private readonly carreraService: FacultadService,
-    private readonly dataSource: DataSource
+    private readonly dataSource: DataSource,
+    private readonly authService: AuthService,
   ) { }
 
   async create(createUsuarioDto: CreateUsuarioDto, authUserId: string) {
@@ -186,7 +189,7 @@ export class UsuarioService {
       throw new NotFoundException("Usuario no encontrado");
     }
     return {
-      rol: usuario.rol,
+      rol: usuario.rol?.trim() || '',
       urlUserImg: usuario.url_foto,
       username: usuario.nombres + ' ' + usuario.apellidos,
     };
@@ -230,20 +233,80 @@ export class UsuarioService {
     return result[0].resultado;
   }
 
-  async getUsuariosAdmin() {
-    const usersAdmin = await this.usuarioRepository.find({
-      where: { rol: 'admin2' },
-      select: ['authUserId', 'nombres', 'apellidos', 'correo', 'telefono']
-    })
-
-    const usersDesarrolladores = await this.usuarioRepository.find({
-      where: { rol: 'desarrollador' },
-      select: ['authUserId', 'nombres', 'apellidos', 'correo', 'telefono']
-    })
-    if (!usersAdmin || !usersDesarrolladores) {
-      throw new NotFoundException('No se encontraron usuarios administradores');
+  async createAdminUsuario(dto: CreateAdminUsuarioDto, requesterAuthUserId: string) {
+    const requester = await this.usuarioRepository.findOneBy({ authUserId: requesterAuthUserId });
+    if (!requester || requester.rol?.trim() !== 'admin') {
+      throw new ForbiddenException('Solo el administrador principal puede crear usuarios administrativos');
     }
-    return { usersAdmin, usersDesarrolladores };
+
+    const authUser = await this.authService.createUser({
+      email: dto.correo,
+      password: dto.password,
+    });
+
+    try {
+      const usuario = this.usuarioRepository.create({
+        authUserId: authUser.id,
+        nombres: dto.nombres.trim(),
+        apellidos: dto.apellidos.trim(),
+        correo: authUser.email,
+        telefono: dto.telefono?.trim() || '',
+        direccion: ' ',
+        rol: dto.rol,
+        estado: 'activo',
+        url_foto: '/placeholder-user.jpg',
+      });
+      return await this.usuarioRepository.save(usuario);
+    } catch (error) {
+      await this.betterAuthUserRepository.delete({ id: authUser.id });
+      throw error;
+    }
+  }
+
+  async getUsuariosAdmin() {
+    const [usersAdmin, usersDesarrolladores] = await Promise.all([
+      this.usuarioRepository.find({
+        where: { rol: 'admin2' },
+        relations: { authUser: true },
+        select: {
+          authUserId: true,
+          nombres: true,
+          apellidos: true,
+          correo: true,
+          telefono: true,
+          estado: true,
+          authUser: { createdAt: true },
+        },
+      }),
+      this.usuarioRepository.find({
+        where: { rol: 'desarrollador' },
+        relations: { authUser: true },
+        select: {
+          authUserId: true,
+          nombres: true,
+          apellidos: true,
+          correo: true,
+          telefono: true,
+          estado: true,
+          authUser: { createdAt: true },
+        },
+      }),
+    ]);
+
+    const formatUser = (user: Usuario) => ({
+      authUserId: user.authUserId,
+      nombres: user.nombres,
+      apellidos: user.apellidos,
+      correo: user.correo,
+      telefono: user.telefono,
+      estado: user.estado,
+      fechaCreacion: user.authUser?.createdAt ?? null,
+    });
+
+    return {
+      usersAdmin: usersAdmin.map(formatUser),
+      usersDesarrolladores: usersDesarrolladores.map(formatUser),
+    };
   }
   async usuarioEstaInscritoEnEvento(uid: string, idEvento: number) {
     const inscripcion = await this.dataSource.query(
