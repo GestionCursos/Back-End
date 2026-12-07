@@ -47,6 +47,13 @@ export class StorageService implements OnModuleDestroy {
   }
 
   async getObject(key: string): Promise<Buffer> {
+    const { buffer } = await this.getObjectWithMetadata(key);
+    return buffer;
+  }
+
+  async getObjectWithMetadata(
+    key: string,
+  ): Promise<{ buffer: Buffer; contentType: string }> {
     const response = await this.client.send(
       new GetObjectCommand({ Bucket: this.bucket, Key: key }),
     );
@@ -54,7 +61,10 @@ export class StorageService implements OnModuleDestroy {
       throw new Error(`RustFS returned an empty object for key "${key}"`);
     }
 
-    return Buffer.from(await response.Body.transformToByteArray());
+    return {
+      buffer: Buffer.from(await response.Body.transformToByteArray()),
+      contentType: response.ContentType || 'application/octet-stream',
+    };
   }
 
   async createDownloadUrl(keyOrUrl: string): Promise<string> {
