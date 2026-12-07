@@ -5,6 +5,7 @@ import { Certificado } from './entities/certificado.entity';
 import { DataSource, Repository } from 'typeorm';
 import { InscripcionService } from 'src/inscripcion/inscripcion.service';
 import { EventoService } from 'src/evento/evento.service';
+import { StorageService } from 'src/storage/storage.service';
 
 @Injectable()
 export class CertificadoService {
@@ -38,8 +39,8 @@ export class CertificadoService {
       throw new Error('No se pudo obtener el certificado');
     }
   }
-  obtenerCertificadosPorIdUsuario(authUserId: string) {
-    const certificados = this.dataSource.query(`
+  async obtenerCertificadosPorIdUsuario(authUserId: string) {
+    const certificados = await this.dataSource.query(`
       select
         c.id_certificado, 
         c.url_certificado,
@@ -60,7 +61,14 @@ export class CertificadoService {
         n.id_inscripcion = i.id_inscripcion
       where u.auth_user_id = $1
       `, [authUserId]);
-    return certificados;
+    return Promise.all(
+      certificados.map(async (certificado) => ({
+        ...certificado,
+        url_certificado: await this.storageService.createDownloadUrl(
+          certificado.url_certificado,
+        ),
+      })),
+    );
   }
 
   async createMasiveCertife(idEvento: number, certificados: { id_inscripcion: number; url: string; }[]) {
@@ -90,6 +98,7 @@ export class CertificadoService {
     private readonly inscripcionService: InscripcionService,
     private readonly eventoService: EventoService,
     private readonly dataSource: DataSource,
+    private readonly storageService: StorageService,
   ) { }
 
   async crearCertificados(createCertificadoDto: CreateCertificadoDto) {

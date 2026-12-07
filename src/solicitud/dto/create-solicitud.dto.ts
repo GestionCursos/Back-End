@@ -4,7 +4,7 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 export class CreateSolicitudDto {
   @IsString()
   @IsOptional() // <-- Permitir idUser vacío para anónimos
-  @ApiPropertyOptional({ example: 'uid-firebase-del-usuario' })
+  @ApiPropertyOptional({ example: 'id-usuario-better-auth' })
   idUser?: string;
   @IsString()
   @ApiProperty({ example: 'Backend' })

@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import * as PDFDocument from 'pdfkit';
-import fetch from 'node-fetch';
 import * as QRCode from 'qrcode';
 import { Writable } from 'stream';
 import * as path from 'path';
+import { StorageService } from 'src/storage/storage.service';
 
 @Injectable()
 export class PdfService {
+  constructor(private readonly storageService: StorageService) {}
+
   async generatePdf(data: any): Promise<Buffer> {
     const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 0 });
 
@@ -25,12 +27,13 @@ export class PdfService {
     doc.registerFont('DMSans-Bold', path.join(process.cwd(), 'src', 'pdf', 'fonts', 'DMSans_18pt-Bold.ttf'));
 
     // === Fondo del certificado ===
-    const certImageUrl = "https://firebasestorage.googleapis.com/v0/b/portafolio-web-1cc28.firebasestorage.app/o/upload%2FCertificado%20de%20Reconocimiento%20Elegante%20Azul%20y%20blanco%20(1).png?alt=media&token=35a2cffb-3b07-4322-bacd-f3a07d0981af";
-    const response = await fetch(certImageUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.statusText}`);
+    const templateKey = process.env.RUSTFS_CERTIFICATE_TEMPLATE_KEY;
+    if (!templateKey) {
+      throw new Error(
+        'RUSTFS_CERTIFICATE_TEMPLATE_KEY environment variable is required',
+      );
     }
-    const imageBuffer = Buffer.from(await response.arrayBuffer());
+    const imageBuffer = await this.storageService.getObject(templateKey);
     doc.image(imageBuffer, 0, 0, { width: doc.page.width, height: doc.page.height });
 
     // === Nombre (Dancing Script, italic 36px) ===

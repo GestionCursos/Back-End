@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { FirebaseModule } from './firebase/firebase.module';
+import { StorageModule } from './storage/storage.module';
 import { ContenidoHomeModule } from './contenido_home/contenido_home.module';
 import { AutoridadesModule } from './autoridades/autoridades.module';
 import { SeccionesModule } from './secciones/secciones.module';
@@ -25,7 +25,7 @@ import { EstadisticasItilModule } from './estadisticas-itil/estadisticas-itil.mo
 import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [DatabaseModule, FirebaseModule, ContenidoHomeModule, AutoridadesModule, SeccionesModule, RequisitoModule, RequisitoEventoModule, RequisitoInscripcionModule, EventoModule, OrganizadorModule, NotaModule, CertificadoModule, UsuarioModule, InscripcionModule, AsistenciaModule,  FacultadModule, DetalleErrorModule, SolicitudModule,DashboardModule, RegistroAprobacionModule, EstadisticasItilModule, AuthModule],
+  imports: [DatabaseModule, StorageModule, ContenidoHomeModule, AutoridadesModule, SeccionesModule, RequisitoModule, RequisitoEventoModule, RequisitoInscripcionModule, EventoModule, OrganizadorModule, NotaModule, CertificadoModule, UsuarioModule, InscripcionModule, AsistenciaModule,  FacultadModule, DetalleErrorModule, SolicitudModule,DashboardModule, RegistroAprobacionModule, EstadisticasItilModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })

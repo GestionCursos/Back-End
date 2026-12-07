@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, NotFoundException, Request, Param } from '
 import { CertificadoService } from './certificado.service';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { PdfService } from 'src/pdf/pdf.service';
-import { FirebaseService } from 'src/firebase/firebase.service';
+import { StorageService } from 'src/storage/storage.service';
 import { Public } from 'src/guard/decorators/public.decorator';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -11,7 +11,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 export class CertificadoController {
   constructor(
     private readonly certificadoService: CertificadoService,
-    private readonly firebaseService: FirebaseService,
+    private readonly storageService: StorageService,
     private readonly pdfService: PdfService,
   ) { }
 
@@ -32,17 +32,18 @@ export class CertificadoController {
       // Generar PDF en buffer
       const pdfBuffer = await this.pdfService.generatePdf(da);
 
-      // Nombre del archivo en Firebase Storage
+      // Nombre del archivo en RustFS
       const filename = `certificados/certificado_${da.inscripciones.id_inscripcion}_2.pdf`; // carpeta + nombre único
 
-      // Subir buffer a Firebase Storage
-      const publicUrl = await this.firebaseService.uploadFile(pdfBuffer, filename, 'application/pdf');
+      const objectKey = await this.storageService.uploadFile(
+        pdfBuffer,
+        filename,
+        'application/pdf',
+      );
 
-      // Retornar la URL pública al cliente
-      // Agregar al array de resultado
       certificados.push({
         id_inscripcion: da.inscripciones.id_inscripcion,
-        url: publicUrl,
+        url: objectKey,
       });
     }
     return this.certificadoService.createMasiveCertife(createCertificadoDto.idEvento, certificados);
