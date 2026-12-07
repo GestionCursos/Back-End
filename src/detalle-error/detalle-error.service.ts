@@ -1,11 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDetalleErrorDto } from './dto/create-detalle-error.dto';
-import { UpdateDetalleErrorDto } from './dto/update-detalle-error.dto';
 import { DetalleError } from './entities/detalle-error.entity';
-import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SolicitudService } from 'src/solicitud/solicitud.service';
-import { NotFoundError } from 'rxjs';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class DetalleErrorService {
@@ -31,7 +29,7 @@ export class DetalleErrorService {
 async findOne(id: number) {
   const detalle = await this.detalleRepository.findOne({
     where: { idDetalle: id },
-    relations: ['idSolicitud'],
+    relations: {idSolicitud:true},
   });
 
   if (!detalle) {
@@ -42,7 +40,9 @@ async findOne(id: number) {
 }
   async findAll() {
   const detalles = await this.detalleRepository.find({
-    relations: ['idSolicitud', 'idSolicitud.idUser'], 
+    relations: {idSolicitud:{
+      idUser:true
+    }}, 
   });
 
   return detalles;

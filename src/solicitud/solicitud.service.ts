@@ -83,7 +83,7 @@ export class SolicitudService {
   async actualizarEstado(id: number, updateSolicitudDto: UpdateSolicitudDto) {
     console.log('DTO recibido en actualizarEstado:', updateSolicitudDto);
     const solicitudEncontrada = await this.solicitudRepository.findOne({
-      where: { idSolicitud: id }, relations: ["idUser"],
+      where: { idSolicitud: id }, relations: {idUser:true},
     });
     if (!solicitudEncontrada) {
       throw new NotFoundException('No se Encontro la Solicitud');
@@ -131,7 +131,7 @@ export class SolicitudService {
       // Si ocurre un error en GitHub, pero la BD ya fue actualizada, devolver un mensaje claro
       return {
         message: 'Solicitud completada en la base de datos, pero ocurrió un error al crear el PR en GitHub.',
-        error: error?.message || error,
+        error: error instanceof Error ? error.message : String(error),
         status: 'warning',
       };
     }
@@ -300,7 +300,10 @@ export class SolicitudService {
         url: commit.html_url,
       }));
     } catch (e) {
-      return { error: 'No se pudieron obtener los commits exclusivos de la rama', details: e.message };
+      return {
+        error: 'No se pudieron obtener los commits exclusivos de la rama',
+        details: e instanceof Error ? e.message : String(e),
+      };
     }
   }
 }

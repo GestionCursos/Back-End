@@ -117,14 +117,16 @@ export class EventoService {
   async findOne(id: number) {
     const evento = await this.eventoRepository.findOne({
       where: { id_evento: id },
-      relations: ['carreras', 'idSeccion', 'idOrganizador', 'requisitos'],
+      relations:{
+        carreras:true,idSeccion:true,idOrganizador:true,requisitos:true
+      } 
     });
     if (!evento) throw new NotFoundException("No se encontro el evento buscado")
     return evento;
   }
   async findOneApi(id: number) {
     const evento = await this.eventoRepository.findOne({
-      where: { id_evento: id }, relations: ['carreras']
+      where: { id_evento: id }, relations: {carreras:true}
     });
     if (!evento) throw new NotFoundException("No se encontro el evento buscado")
     return evento;
@@ -133,7 +135,7 @@ export class EventoService {
   async update(id: number, updateEventoDto: UpdateEventoDto) {
     const eventoEncontrado = await this.eventoRepository.findOne({ 
       where: { id_evento: id },
-      relations: ['requisitos', 'idOrganizador']
+      relations: {requisitos:true,idOrganizador:true}
     });
     
     if (!eventoEncontrado) {
@@ -188,7 +190,7 @@ export class EventoService {
 
   async obtenerUltimos(): Promise<{ nombre: string; visible: boolean }[]> {
     return await this.eventoRepository.find({
-      select: ['nombre', 'visible'],
+      select: {nombre:true,visible:true},
       order: { id_evento: 'DESC' },
       take: 5,
     });
@@ -268,7 +270,7 @@ export class EventoService {
     const eventos = await this.eventoRepository.find({
       where: { visible: true },
       order: { fechaInicio: 'DESC' },
-      relations: ['idOrganizador'],
+      relations: {idOrganizador:true},
       take: 5,
     });
 
