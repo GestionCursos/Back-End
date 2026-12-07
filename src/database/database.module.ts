@@ -45,9 +45,6 @@ import { RegistroAprobacion } from 'src/registro-aprobacion/entities/registro-ap
         RegistroAprobacion,
       ],
       synchronize: true,
-      ssl: {
-        rejectUnauthorized: false,
-      },
       autoLoadEntities: true,
     }),
   ],
