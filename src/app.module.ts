@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DatabaseModule } from './database/database.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { StorageModule } from './storage/storage.module';
@@ -15,7 +16,6 @@ import { CertificadoModule } from './certificado/certificado.module';
 import { UsuarioModule } from './usuario/usuario.module';
 import { InscripcionModule } from './inscripcion/inscripcion.module';
 import { AsistenciaModule } from './asistencia/asistencia.module';
-import { DatabaseModule } from './database/database.module';
 import { FacultadModule } from './facultad/facultad.module';
 import { DetalleErrorModule } from './detalle-error/detalle-error.module';
 import { SolicitudModule } from './solicitud/solicitud.module';

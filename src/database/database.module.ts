@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
+import { resolve } from 'path';
 import { Usuario } from 'src/usuario/entities/usuario.entity';
 import { Autoridade } from 'src/autoridades/entities/autoridade.entity';
 import { ContenidoHome } from 'src/contenido_home/entities/contenido_home.entity';
@@ -24,6 +25,10 @@ import { BetterAuthVerification } from 'src/auth/entities/better-auth-verificati
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: [
+        resolve(process.cwd(), '.env'),
+        resolve(__dirname, '../../.env'),
+      ],
     }),
     TypeOrmModule.forRoot({
       type: 'postgres',
