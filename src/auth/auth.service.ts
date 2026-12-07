@@ -1,10 +1,13 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { auth } from 'src/lib/auth';
-import { CreateBetterAuthUserDto } from './dto/create-better-auth-user.dto';
+import { BetterAuthUserDto } from './dto/create-better-auth-user.dto';
 
 @Injectable()
 export class AuthService {
-  async createUser(dto: CreateBetterAuthUserDto) {
+  async createUser(dto: BetterAuthUserDto) {
     const email = dto.email.trim().toLowerCase();
 
     try {
@@ -25,15 +28,24 @@ export class AuthService {
       };
     } catch (error: unknown) {
       if (
-        typeof error === 'object'
-        && error !== null
-        && 'statusCode' in error
-        && (error.statusCode === 400 || error.statusCode === 403)
+        typeof error === 'object' &&
+        error !== null &&
+        'statusCode' in error &&
+        (error.statusCode === 400 || error.statusCode === 403)
       ) {
         throw new ConflictException('Ya existe una cuenta con ese correo');
       }
 
       throw error;
     }
+  }
+  async loginUser(dto: BetterAuthUserDto): Promise<Response> {
+    return auth.api.signInEmail({
+      body: {
+        email: dto.email.trim().toLowerCase(),
+        password: dto.password,
+      },
+      asResponse: true,
+    });
   }
 }

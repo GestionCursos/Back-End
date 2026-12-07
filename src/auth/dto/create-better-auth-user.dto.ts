@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, MinLength } from 'class-validator';
 
-export class CreateBetterAuthUserDto {
+export class BetterAuthUserDto {
   @ApiProperty({
     example: 'persona@example.com',
     description: 'Correo electronico usado para iniciar sesion',
