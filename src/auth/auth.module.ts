@@ -9,9 +9,11 @@ import { AuthService } from './auth.service';
     NestBetterAuthModule.forRoot({
       auth,
       isGlobal: true,
+      disableTrustedOriginsCors: true,
     }),
   ],
   controllers: [AuthController],
   providers: [AuthService],
+  exports: [AuthService],
 })
 export class AuthModule {}

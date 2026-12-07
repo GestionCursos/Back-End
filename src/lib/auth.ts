@@ -1,3 +1,4 @@
+import "./load-env";
 import { betterAuth } from "better-auth";
 import { Pool } from "pg";
 
@@ -25,5 +26,25 @@ export const auth = betterAuth({
         enabled: true,
         disableSignUp: false,
         autoSignIn: false,
+        async sendResetPassword({ user, url }) {
+            const mailApiUrl = process.env.API_URL_CORREO;
+            if (!mailApiUrl) {
+                throw new Error("API_URL_CORREO no está configurada para enviar correos de recuperación.");
+            }
+            const res = await fetch(mailApiUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    to: user.email,
+                    subject: "Restablecer contraseña - EduEvents",
+                    text: `Hola,\n\nRecibimos una solicitud para restablecer tu contraseña en EduEvents.\nHaz clic en el siguiente enlace para continuar:\n\n${url}\n\nSi no realizaste esta solicitud, puedes ignorar este correo.`,
+                }),
+            });
+            if (!res.ok) {
+                throw new Error(`No se pudo enviar el correo de recuperación (${res.status})`);
+            }
+        },
     },
 });

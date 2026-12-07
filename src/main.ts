@@ -1,3 +1,4 @@
+import './lib/load-env';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
@@ -38,6 +39,7 @@ async function bootstrap() {
     .addTag('Solicitudes')
     .addTag('Registro de Aprobacion')
     .addTag('Better Auth')
+    .addTag('Storage')
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {
@@ -52,6 +54,7 @@ async function bootstrap() {
   }));
   app.enableCors({
     origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     credentials: true,
   });
   await app.listen(process.env.PORT ?? 3001);
