@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AuthModule as NestBetterAuthModule } from '@thallesp/nestjs-better-auth';
 import { auth } from 'src/lib/auth';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
 
 @Module({
   imports: [
@@ -10,5 +12,7 @@ import { auth } from 'src/lib/auth';
       disableGlobalAuthGuard: true,
     }),
   ],
+  controllers: [AuthController],
+  providers: [AuthService],
 })
 export class AuthModule {}

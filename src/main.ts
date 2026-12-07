@@ -44,6 +44,7 @@ async function bootstrap() {
     .addTag('Reportes')
     .addTag('Solicitudes')
     .addTag('Registro de Aprobacion')
+    .addTag('Better Auth')
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {
